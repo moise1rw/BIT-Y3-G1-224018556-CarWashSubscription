@@ -1,0 +1,69 @@
+
+<?php
+
+class Vehicle {
+    private $conn;
+    private $table = "vehicles";
+
+    public function __construct($db) {
+        $this->conn = $db;
+    }
+
+    // CREATE: Add a vehicle
+    public function create($user_id, $plate_no, $model) {
+        $sql = "INSERT INTO vehicles (user_id, plate_no, model)
+                VALUES (:user_id, :plate_no, :model)";
+
+        $stmt = $this->conn->prepare($sql);
+
+        return $stmt->execute([
+            ':user_id' => $user_id,
+            ':plate_no' => $plate_no,
+            ':model' => $model
+        ]);
+    }
+
+    // READ: Get vehicles belonging to a user
+    public function getByUser($user_id) {
+        $sql = "SELECT * FROM vehicles
+                WHERE user_id = :user_id";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':user_id' => $user_id]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // UPDATE: Update vehicle details
+    public function update($vehicle_id, $user_id, $plate_no, $model) {
+        $sql = "UPDATE vehicles
+                SET plate_no = :plate_no, model = :model
+                WHERE vehicle_id = :vehicle_id
+                AND user_id = :user_id";
+
+        $stmt = $this->conn->prepare($sql);
+
+        return $stmt->execute([
+            ':plate_no' => $plate_no,
+            ':model' => $model,
+            ':vehicle_id' => $vehicle_id,
+            ':user_id' => $user_id
+        ]);
+    }
+
+    // DELETE: Delete a vehicle
+    public function delete($vehicle_id, $user_id) {
+        $sql = "DELETE FROM vehicles
+                WHERE vehicle_id = :vehicle_id
+                AND user_id = :user_id";
+
+        $stmt = $this->conn->prepare($sql);
+
+        return $stmt->execute([
+            ':vehicle_id' => $vehicle_id,
+            ':user_id' => $user_id
+        ]);
+    }
+}
+
+?>
